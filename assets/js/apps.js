@@ -1,80 +1,85 @@
-const products = [
-  {
-    id: "gich",
-    name: "GICH",
-    category: "game",
-    label: "لعبة",
-    platform: "Android",
-    description: "لعبة تفاعلية مليئة بالتحديات. استمتع بطور الحملة الأصلي والطور اللانهائي، واجمع العملات والجواهر والنجوم وقطرات الماء ضمن نظام مكافآت جديد، مع تحسينات في اللعب والمؤثرات البصرية.",
-    icon: "G",
-    version: "V3.3",
-    downloadUrl: "https://github.com/tarikad100-tech/Chromora/releases/download/v3.3.0/app-release.apk",
-    releaseUrl: "https://github.com/tarikad100-tech/Chromora/releases/tag/v3.3.0"
+/* VPLAY — عرض بطاقات الألعاب والتطبيقات + البحث والتصفية
+   البيانات في games-data.js والأدوات المشتركة في game-utils.js */
+(function () {
+  "use strict";
+
+  var U = window.VPLAY;
+  var products = window.VPLAY_GAMES || [];
+
+  var grid = document.getElementById("productsGrid");
+  var search = document.getElementById("searchInput");
+  var count = document.getElementById("productCount");
+  var filters = document.querySelectorAll(".filter");
+  var activeFilter = "all";
+
+  function detailsUrl(p) { return "game.html?id=" + encodeURIComponent(p.id); }
+
+  function card(p) {
+    var e = U.esc;
+    var cover = p.cover
+      ? '<img src="' + e(p.cover) + '" alt="غلاف ' + e(p.name) + '" width="' + (p.coverSize ? p.coverSize[0] : 1200) + '" height="' + (p.coverSize ? p.coverSize[1] : 750) + '" loading="lazy" decoding="async">'
+      : '<span class="game-cover-fallback" aria-hidden="true">' + e(p.name.charAt(0)) + "</span>";
+    var rating = p.rating && p.rating.value
+      ? '<span class="stat-chip stat-rating">' + U.icons.star + "<b>" + e(p.rating.value) + "</b></span>" : "";
+    var sub = [p.label, p.genre, p.platform, p.version].filter(Boolean)
+      .map(function (t) { return "<span>" + e(t) + "</span>"; }).join("");
+    var action = p.downloadUrl
+      ? '<a class="btn-download" href="' + e(p.downloadUrl) + '" rel="noopener" download>' + U.icons.download + "<span>تحميل الآن</span></a>"
+      : '<span class="btn-download is-disabled" aria-disabled="true"><span>قريباً</span></span>';
+    var note = p.downloadUrl
+      ? '<small class="game-note">ملف ' + e(p.fileType || "APK") + " رسمي مباشر" + (p.size ? " · <bdi>" + e(p.size) + "</bdi>" : "") + "</small>" : "";
+
+    return '<article class="game-card" data-id="' + e(p.id) + '">' +
+      '<a class="game-cover" href="' + detailsUrl(p) + '" aria-label="تفاصيل ' + e(p.name) + '">' + cover +
+        '<span class="stat-chip stat-downloads" data-downloads hidden>' + U.icons.download + "<b></b><span>تحميل</span></span>" + rating +
+      "</a>" +
+      '<div class="game-body">' +
+        '<h3><a href="' + detailsUrl(p) + '">' + e(p.name) + "</a></h3>" +
+        '<p class="game-sub">' + sub + "</p>" +
+        '<p class="game-desc">' + e(p.summary || "") + "</p>" +
+        '<div class="game-actions">' + action +
+          '<a class="btn-secondary" href="' + detailsUrl(p) + '">' + U.icons.book + "<span>اقرأ عن اللعبة</span></a>" +
+        "</div>" + note +
+      "</div></article>";
   }
-];
 
-const grid = document.getElementById("productsGrid");
-const search = document.getElementById("searchInput");
-const count = document.getElementById("productCount");
-const filters = document.querySelectorAll(".filter");
+  function render() {
+    var query = search.value.trim().toLowerCase();
+    var visible = products.filter(function (p) {
+      var okFilter = activeFilter === "all" || p.category === activeFilter;
+      var okSearch = (p.name + " " + (p.summary || "") + " " + (p.genre || "")).toLowerCase().indexOf(query) !== -1;
+      return okFilter && okSearch;
+    });
 
-let activeFilter = "all";
+    count.textContent = visible.length + " منتج";
 
-function renderProducts() {
-  const query = search.value.trim().toLowerCase();
+    if (!visible.length) {
+      grid.innerHTML = '<div class="empty">لا توجد منتجات تطابق بحثك حالياً.</div>';
+      return;
+    }
 
-  const visible = products.filter(product => {
-    const matchesFilter = activeFilter === "all" || product.category === activeFilter;
-    const matchesSearch = (product.name + " " + product.description).toLowerCase().includes(query);
-    return matchesFilter && matchesSearch;
+    grid.innerHTML = visible.map(card).join("");
+
+    /* عدد التحميلات الحقيقي: يظهر فقط عند نجاح الاستعلام */
+    visible.forEach(function (p) {
+      U.getDownloadCount(p).then(function (n) {
+        if (!n) return;
+        var chip = grid.querySelector('.game-card[data-id="' + p.id + '"] [data-downloads]');
+        if (!chip) return;
+        chip.querySelector("b").textContent = U.formatNumber(n);
+        chip.removeAttribute("hidden");
+      });
+    });
+  }
+
+  search.addEventListener("input", render);
+  filters.forEach(function (button) {
+    button.addEventListener("click", function () {
+      activeFilter = button.dataset.filter;
+      filters.forEach(function (item) { item.classList.toggle("active", item === button); });
+      render();
+    });
   });
 
-  count.textContent = `${visible.length} منتج`;
-
-  if (!visible.length) {
-    grid.innerHTML = '<div class="empty">لا توجد منتجات تطابق بحثك حالياً.</div>';
-    return;
-  }
-
-  grid.innerHTML = visible.map(product => `
-    <article class="product-card">
-      <div class="product-cover">
-        <div class="product-logo">${product.icon}</div>
-        <span class="product-badge">${product.version}</span>
-      </div>
-      <div class="product-info">
-        <div class="product-meta">
-          <h3>${product.name}</h3>
-          <span class="tags">
-            <span class="tag">${product.label}</span>
-            ${product.platform ? `<span class="tag tag-platform">${product.platform}</span>` : ""}
-          </span>
-        </div>
-        <p>${product.description}</p>
-        ${
-          product.downloadUrl
-            ? `<a class="product-action product-download" href="${product.downloadUrl}" rel="noopener" download>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>
-                <span>تحميل ${product.name} (APK)</span>
-              </a>
-              <small class="product-hint">هذا ملف APK رسمي مباشر وليس من متجر تطبيقات، لذلك قد يطلب منك Android السماح بالتثبيت من المتصفح. أوقف هذا الخيار بعد انتهاء التثبيت.</small>
-              ${product.releaseUrl ? `<a class="product-link" href="${product.releaseUrl}" target="_blank" rel="noopener">تفاصيل الإصدار على GitHub</a>` : ""}`
-            : `<span class="product-action disabled">${product.version}</span>`
-        }
-      </div>
-    </article>
-  `).join("");
-}
-
-search.addEventListener("input", renderProducts);
-
-filters.forEach(button => {
-  button.addEventListener("click", () => {
-    activeFilter = button.dataset.filter;
-    filters.forEach(item => item.classList.toggle("active", item === button));
-    renderProducts();
-  });
-});
-
-document.getElementById("year").textContent = new Date().getFullYear();
-renderProducts();
+  render();
+})();
