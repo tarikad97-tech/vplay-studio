@@ -430,11 +430,25 @@ a.product-action { background: linear-gradient(110deg, #7565f5, var(--accent-dee
 .gd-install h2 { margin-bottom: 8px; font-size: 22px; }
 .gd-install p { margin: 0; color: var(--soft); line-height: 2; }
 .gd-install a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 4px; }
+.gd-notes { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; color: var(--soft); line-height: 2; }
 .gd-bottom { display: grid; gap: 10px; margin-top: 36px; }
 .gd-missing { padding: 60px 0; text-align: center; }
 .gd-missing h1 { margin: 0 0 8px; }
 .gd-missing p { margin: 0 0 22px; color: var(--muted); }
 .gd-missing .btn-secondary { display: inline-flex; }
+
+.gd-rate { padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--panel); }
+.gd-rate[hidden] { display: none; }
+.gd-rate h2 { margin-bottom: 6px; font-size: 22px; }
+.rate-hint { margin: 0 0 14px; color: var(--muted); }
+.rate-stars { display: flex; gap: 6px; }
+.star-btn { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; color: var(--muted); cursor: pointer; border: 1px solid var(--border-strong); border-radius: 14px; background: rgba(255,255,255,.04); transition: color .15s ease, background .15s ease, border-color .15s ease, transform .15s ease; }
+.star-btn svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.star-btn.is-on { color: #ffc84a; border-color: rgba(255,200,74,.5); background: rgba(255,200,74,.1); }
+.star-btn.is-on svg { fill: currentColor; }
+.star-btn:active { transform: scale(.94); }
+.star-btn:disabled { opacity: .6; cursor: progress; }
+.rate-msg { min-height: 1.7em; margin: 12px 0 0; color: var(--soft); font-size: 14px; }
 
 /* ---------- Tablet ≥ 640px ---------- */
 @media (min-width: 640px) {

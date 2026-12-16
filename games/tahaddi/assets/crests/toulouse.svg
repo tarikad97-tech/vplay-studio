@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256"><title>Toulouse FC (شعار بديل)</title>
+<defs><clipPath id="c"><path d="M10 8h80v46c0 24-22 36-40 42C32 90 10 78 10 54z"/></clipPath></defs>
+<g fill="#f4d477"><path d="M10 8h80v46c0 24-22 36-40 42C32 90 10 78 10 54z"/></g><g clip-path="url(#c)" transform="translate(50 50) scale(.93) translate(-50 -50)"><rect width="100" height="100" fill="#6b3fa0"/><rect x="50" y="0" width="50" height="100" fill="#ffffff"/></g>
+<g clip-path="url(#c)"><rect x="12" y="62" width="76" height="22" fill="#000" opacity=".62"/></g>
+<text x="50" y="78" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="22" fill="#fff">TFC</text>
+<g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"><path d="M10 8h80v46c0 24-22 36-40 42C32 90 10 78 10 54z"/></g></svg>

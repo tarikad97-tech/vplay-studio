@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 130" width="256" height="277"><title>Al Ittihad (قميص تقريبي بألوان النادي)</title>
+<defs><clipPath id="k"><path d="M30 14l-24 14 10 20 12-6v58h64V42l12 6 10-20L70 14c-4 10-12 14-20 14s-16-4-20-14z"/></clipPath></defs>
+<g clip-path="url(#k)"><rect width="120" height="130" fill="#fcd116"/><g fill="#111111" opacity=".95"><rect x="32" y="0" width="9" height="130"/><rect x="50" y="0" width="9" height="130"/><rect x="68" y="0" width="9" height="130"/></g><path d="M6 28l10 20 12-6-8-22z" fill="#111111"/><path d="M114 28l-10 20-12-6 8-22z" fill="#111111"/></g>
+<path d="M40 14c4 10 12 14 20 14s16-4 20-14" fill="none" stroke="#111111" stroke-width="5"/>
+<path d="M30 14l-24 14 10 20 12-6v58h64V42l12 6 10-20L70 14c-4 10-12 14-20 14s-16-4-20-14z" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="2"/></svg>

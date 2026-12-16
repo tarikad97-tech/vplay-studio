@@ -1,0 +1,8 @@
+# ملفات لا تُنشر للزوار (تبقى في المستودع فقط)
+worker/
+wrangler.jsonc
+.assetsignore
+README.md
+templates/
+.wrangler/
+node_modules/

@@ -1,5 +1,6 @@
 /* VPLAY — قالب صفحة تفاصيل اللعبة (game.html?id=...)
-   يقرأ بيانات اللعبة من games-data.js ويبنيها في قالب موحد. */
+   يقرأ بيانات اللعبة من games-data.js ويبنيها في قالب موحد،
+   ويعرض عدد التحميلات والتقييمات الحقيقية ويتيح للزائر أن يقيّم. */
 (function () {
   "use strict";
 
@@ -32,16 +33,17 @@
 
   var ld = {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
+    "@type": game.playUrl ? "WebApplication" : "SoftwareApplication",
     name: game.name,
     description: game.summary,
     applicationCategory: game.category === "game" ? "GameApplication" : "MobileApplication",
     operatingSystem: game.platform,
-    softwareVersion: String(game.version || "").replace(/^V/i, ""),
     inLanguage: "ar",
     author: { "@type": "Organization", name: "VPLAY Studio" }
   };
-  if (game.downloadUrl) ld.downloadUrl = game.downloadUrl;
+  if (game.version) ld.softwareVersion = String(game.version).replace(/^V/i, "");
+  if (game.playUrl) { ld.operatingSystem = "Any"; ld.url = new URL(game.playUrl, location.href).href; }
+  if (game.downloadUrl) ld.downloadUrl = location.origin + game.downloadUrl;
   var ldEl = document.createElement("script");
   ldEl.type = "application/ld+json";
   ldEl.textContent = JSON.stringify(ld);
@@ -51,24 +53,21 @@
   var cover = game.cover
     ? '<img src="' + e(game.cover) + '" alt="غلاف ' + e(game.name) + '" width="' + game.coverSize[0] + '" height="' + game.coverSize[1] + '" decoding="async">'
     : "";
-  var ratingChip = game.rating && game.rating.value
-    ? '<span class="stat-chip stat-rating">' + U.icons.star + "<b>" + e(game.rating.value) + "</b></span>" : "";
 
   var stats = [
     '<div data-stat-downloads hidden><dt>التحميلات</dt><dd></dd></div>',
-    game.rating && game.rating.value
-      ? "<div><dt>التقييم</dt><dd>" + e(game.rating.value) + (game.rating.count ? " (" + e(game.rating.count) + ")" : "") + "</dd></div>" : "",
+    '<div data-stat-rating hidden><dt>التقييم</dt><dd></dd></div>',
     game.version ? "<div><dt>الإصدار</dt><dd><bdi>" + e(game.version) + "</bdi></dd></div>" : "",
     game.platform ? "<div><dt>المنصة</dt><dd><bdi>" + e(game.platform) + "</bdi></dd></div>" : "",
-    game.size ? "<div><dt>حجم الملف</dt><dd><bdi>" + e(game.size) + "</bdi></dd></div>" : ""
+    game.size ? "<div><dt>" + (game.playUrl ? "حجم اللعبة" : "حجم الملف") + "</dt><dd><bdi>" + e(game.size) + "</bdi></dd></div>" : ""
   ].join("");
 
-  var downloadBtn = game.downloadUrl
+  var downloadBtn = game.playUrl
+    ? '<a class="btn-download" href="' + e(game.playUrl) + '">' + U.icons.play + "<span>العب الآن</span></a>"
+    : game.downloadUrl
     ? '<a class="btn-download" href="' + e(game.downloadUrl) + '" rel="noopener" download>' + U.icons.download +
       "<span>تحميل الآن" + (game.size ? " <bdi>(" + e(game.fileType || "APK") + " · " + e(game.size) + ")</bdi>" : "") + "</span></a>"
     : '<span class="btn-download is-disabled" aria-disabled="true"><span>قريباً</span></span>';
-  var releaseBtn = game.releaseUrl
-    ? '<a class="btn-secondary" href="' + e(game.releaseUrl) + '" target="_blank" rel="noopener"><span>تفاصيل الإصدار على GitHub</span></a>' : "";
 
   var about = (game.description || []).map(function (t) { return "<p>" + e(t) + "</p>"; }).join("");
   var features = (game.features || []).map(function (t) { return "<li>" + U.icons.check + "<span>" + e(t) + "</span></li>"; }).join("");
@@ -84,6 +83,10 @@
   function section(title, html, extra) {
     return html ? '<section class="gd-section"><h2>' + title + "</h2>" + html + (extra || "") + "</section>" : "";
   }
+
+  var starButtons = [1, 2, 3, 4, 5].map(function (n) {
+    return '<button type="button" class="star-btn" data-stars="' + n + '" aria-pressed="false" aria-label="' + n + ' من 5">' + U.icons.star + "</button>";
+  }).join("");
 
   root.innerHTML =
     '<nav aria-label="مسار التنقل"><ol class="breadcrumb">' +
@@ -101,11 +104,13 @@
         "</div>" +
         (game.tagline ? '<p class="gd-tagline">' + e(game.tagline) + "</p>" : "") +
         '<dl class="gd-stats">' + stats + "</dl>" +
-        '<div class="gd-actions">' + downloadBtn + releaseBtn + "</div>" +
+        '<div class="gd-actions">' + downloadBtn + "</div>" +
+        (game.playUrl ? '<p class="game-note">تعمل مباشرة في المتصفح على الهاتف والحاسوب، دون تحميل أو تثبيت.</p>' : "") +
         (game.downloadUrl ? '<p class="game-note">ملف ' + e(game.fileType || "APK") + " رسمي مباشر وليس من متجر تطبيقات، وسيطلب منك Android السماح بالتثبيت من المتصفح.</p>" : "") +
       "</div>" +
       '<div class="gd-cover">' + cover +
-        '<span class="stat-chip stat-downloads" data-downloads hidden>' + U.icons.download + "<b></b><span>تحميل</span></span>" + ratingChip +
+        '<span class="stat-chip stat-downloads" data-downloads hidden>' + U.icons.download + "<b></b><span>تحميل</span></span>" +
+        '<span class="stat-chip stat-rating" data-rating hidden>' + U.icons.star + "<b></b></span>" +
       "</div>" +
     "</section>" +
 
@@ -115,22 +120,79 @@
     section("صور من داخل اللعبة", '<div class="shots" role="region" aria-label="لقطات من داخل اللعبة" tabindex="0">' + shots + "</div>",
             '<p class="shots-note">لقطات حقيقية من داخل اللعبة.</p>') +
     section("معلومات اللعبة", '<dl class="info-list">' + info + "</dl>") +
+
+    '<section class="gd-section gd-rate" id="rateBox" hidden><h2>قيّم اللعبة</h2>' +
+      '<p class="rate-hint">جرّبتها؟ اختر عدد النجوم الذي تستحقه من تجربتك.</p>' +
+      '<div class="rate-stars" role="group" aria-label="تقييمك للعبة">' + starButtons + "</div>" +
+      '<p class="rate-msg" role="status" aria-live="polite"></p></section>' +
+
+    (game.playUrl && game.notes
+      ? '<section class="gd-section gd-install"><h2>قبل أن تلعب</h2><ul class="gd-notes">' +
+        game.notes.map(function (n) { return "<li>" + e(n) + "</li>"; }).join("") + "</ul></section>" : "") +
     (game.downloadUrl
       ? '<section class="gd-section gd-install"><h2>قبل التثبيت</h2>' +
-        "<p>هذا الملف رسمي من مستودعنا على GitHub. عند فتحه قد يطلب Android السماح للمتصفح بتثبيت التطبيقات، فاسمح بذلك مرة واحدة، وأعد إيقاف الخيار بعد انتهاء التثبيت. لمعرفة كيف تفحص أي تطبيق قبل تثبيته، اقرأ " +
+        "<p>عند فتح الملف قد يطلب Android السماح للمتصفح بتثبيت التطبيقات، فاسمح بذلك مرة واحدة، وأعد إيقاف الخيار بعد انتهاء التثبيت. لمعرفة كيف تفحص أي تطبيق قبل تثبيته، اقرأ " +
         '<a href="articles/app-installation-safety.html">ما الذي يجب الانتباه إليه قبل تثبيت تطبيق أو لعبة؟</a></p></section>' : "") +
     '<div class="gd-bottom">' + downloadBtn +
       '<a class="btn-secondary" href="index.html#apps"><span>كل الألعاب والتطبيقات</span></a></div>';
 
-  /* عدد التحميلات الحقيقي: يظهر فقط عند نجاح الاستعلام */
-  U.getDownloadCount(game).then(function (n) {
-    if (!n) return;
-    var text = U.formatNumber(n);
-    var chip = root.querySelector("[data-downloads]");
-    chip.querySelector("b").textContent = text;
-    chip.removeAttribute("hidden");
-    var stat = root.querySelector("[data-stat-downloads]");
-    stat.querySelector("dd").textContent = text;
-    stat.removeAttribute("hidden");
+  /* ---------- الأرقام الحقيقية والتقييم ---------- */
+  var rateBox = document.getElementById("rateBox");
+  var starBtns = Array.prototype.slice.call(rateBox.querySelectorAll(".star-btn"));
+  var msg = rateBox.querySelector(".rate-msg");
+  var mine = null;
+
+  function paintStars(n) {
+    starBtns.forEach(function (b) {
+      var on = Number(b.dataset.stars) <= n;
+      b.classList.toggle("is-on", on);
+    });
+  }
+
+  function showSummary(s) {
+    if (s.downloads > 0) {
+      var text = U.formatNumber(s.downloads);
+      var chip = root.querySelector(".gd-cover [data-downloads]");
+      chip.querySelector("b").textContent = text;
+      chip.removeAttribute("hidden");
+      var st = root.querySelector("[data-stat-downloads]");
+      st.querySelector("dd").textContent = text;
+      st.removeAttribute("hidden");
+    }
+    var rc = root.querySelector(".gd-cover [data-rating]");
+    var rs = root.querySelector("[data-stat-rating]");
+    if (s.rating) {
+      rc.querySelector("b").textContent = s.rating.avg;
+      rc.removeAttribute("hidden");
+      rs.querySelector("dd").textContent = s.rating.avg + " من 5 (" + s.rating.count + ")";
+      rs.removeAttribute("hidden");
+    }
+    mine = s.mine;
+    paintStars(mine || 0);
+    starBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.stars) === mine)); });
+    if (mine) msg.textContent = "تقييمك الحالي: " + mine + " من 5. يمكنك تغييره في أي وقت.";
+  }
+
+  U.getStats(game).then(function (s) {
+    if (!s) return;                       /* الخادم غير متاح: لا نعرض أرقاماً ولا نموذج تقييم */
+    rateBox.removeAttribute("hidden");
+    showSummary(s);
+  });
+
+  starBtns.forEach(function (b) {
+    b.addEventListener("mouseenter", function () { paintStars(Number(b.dataset.stars)); });
+    b.addEventListener("mouseleave", function () { paintStars(mine || 0); });
+    b.addEventListener("click", function () {
+      var n = Number(b.dataset.stars);
+      var wasRated = !!mine;
+      starBtns.forEach(function (x) { x.disabled = true; });
+      msg.textContent = "جارٍ الحفظ...";
+      U.sendRating(game, n).then(function (s) {
+        starBtns.forEach(function (x) { x.disabled = false; });
+        if (!s) { msg.textContent = "تعذّر حفظ التقييم الآن، حاول لاحقاً."; paintStars(mine || 0); return; }
+        showSummary(s);
+        msg.textContent = wasRated ? "تم تحديث تقييمك. شكراً لك!" : "شكراً لتقييمك!";
+      });
+    });
   });
 })();
