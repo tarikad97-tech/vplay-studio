@@ -43,6 +43,7 @@
   };
   if (game.version) ld.softwareVersion = String(game.version).replace(/^V/i, "");
   if (game.playUrl) { ld.operatingSystem = "Any"; ld.url = new URL(game.playUrl, location.href).href; }
+  if (game.installUrl) ld.installUrl = new URL(game.installUrl, location.href).href;
   if (game.downloadUrl) ld.downloadUrl = location.origin + game.downloadUrl;
   var ldEl = document.createElement("script");
   ldEl.type = "application/ld+json";
@@ -62,12 +63,17 @@
     game.size ? "<div><dt>" + (game.playUrl ? "حجم اللعبة" : "حجم الملف") + "</dt><dd><bdi>" + e(game.size) + "</bdi></dd></div>" : ""
   ].join("");
 
-  var downloadBtn = game.playUrl
+  var downloadBtn = game.installUrl
+    ? '<a class="btn-download" href="' + e(game.installUrl) + '">' + U.icons.download + "<span>تنزيل التطبيق</span></a>"
+    : game.playUrl
     ? '<a class="btn-download" href="' + e(game.playUrl) + '">' + U.icons.play + "<span>العب الآن</span></a>"
     : game.downloadUrl
     ? '<a class="btn-download" href="' + e(game.downloadUrl) + '" rel="noopener" download>' + U.icons.download +
       "<span>تحميل الآن" + (game.size ? " <bdi>(" + e(game.fileType || "APK") + " · " + e(game.size) + ")</bdi>" : "") + "</span></a>"
     : '<span class="btn-download is-disabled" aria-disabled="true"><span>قريباً</span></span>';
+
+  var playBtn = game.installUrl && game.playUrl
+    ? '<a class="btn-secondary" href="' + e(game.playUrl) + '"><span>العب في المتصفح بدون تثبيت</span></a>' : "";
 
   var about = (game.description || []).map(function (t) { return "<p>" + e(t) + "</p>"; }).join("");
   var features = (game.features || []).map(function (t) { return "<li>" + U.icons.check + "<span>" + e(t) + "</span></li>"; }).join("");
@@ -104,8 +110,9 @@
         "</div>" +
         (game.tagline ? '<p class="gd-tagline">' + e(game.tagline) + "</p>" : "") +
         '<dl class="gd-stats">' + stats + "</dl>" +
-        '<div class="gd-actions">' + downloadBtn + "</div>" +
-        (game.playUrl ? '<p class="game-note">تعمل مباشرة في المتصفح على الهاتف والحاسوب، دون تحميل أو تثبيت.</p>' : "") +
+        '<div class="gd-actions">' + downloadBtn + playBtn + "</div>" +
+        (game.installUrl ? '<p class="game-note">تطبيق يُنزَّل من المتصفح بنقرة واحدة، وتظهر أيقونته على شاشتك الرئيسية وتعمل دون إنترنت.</p>'
+          : game.playUrl ? '<p class="game-note">تعمل مباشرة في المتصفح على الهاتف والحاسوب، دون تحميل أو تثبيت.</p>' : "") +
         (game.downloadUrl ? '<p class="game-note">ملف ' + e(game.fileType || "APK") + " رسمي مباشر وليس من متجر تطبيقات، وسيطلب منك Android السماح بالتثبيت من المتصفح.</p>" : "") +
       "</div>" +
       '<div class="gd-cover">' + cover +
@@ -127,7 +134,7 @@
       '<p class="rate-msg" role="status" aria-live="polite"></p></section>' +
 
     (game.playUrl && game.notes
-      ? '<section class="gd-section gd-install"><h2>قبل أن تلعب</h2><ul class="gd-notes">' +
+      ? '<section class="gd-section gd-install"><h2>' + (game.installUrl ? "قبل التنزيل" : "قبل أن تلعب") + '</h2><ul class="gd-notes">' +
         game.notes.map(function (n) { return "<li>" + e(n) + "</li>"; }).join("") + "</ul></section>" : "") +
     (game.downloadUrl
       ? '<section class="gd-section gd-install"><h2>قبل التثبيت</h2>' +

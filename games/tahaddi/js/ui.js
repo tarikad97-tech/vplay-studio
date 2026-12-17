@@ -50,6 +50,7 @@
   const posName = p => LG.POS[p];
   const natOf = c => LG.NATS[c.nat] || LG.NATS.MA;
   const ovrOf = c => LG.ovr(c);
+  const T = LG.icon("trophy", "i");
   const ROLE_CLR = { "نجم الفريق": "green", "لاعب أساسي": "gold", "بديل متناوب": "", "احتياطي": "red", "مهمَّش": "red" };
 
   /* ---------- رسوم بيانية SVG بسيطة ---------- */
@@ -97,11 +98,11 @@
     view().innerHTML = `<div class="hero"><img class="logo" src="assets/icons/icon.svg" alt="شعار التطبيق"><h1>تحدي الأسطورة</h1><p>ابنِ مسيرتك. اصنع تاريخك.</p></div>
 <div class="menu">
   ${last ? `<button class="btn" data-act="open" data-id="${last.id}">متابعة: ${esc(last.name)} <span class="sub" style="color:#3a2e00">(${last.age} سنة · ${esc(last.club)})</span></button>` : ""}
-  <button class="btn ${last ? "g" : ""}" data-act="newCareer">مسيرة جديدة</button>
-  <button class="btn o" data-act="list">مسيراتي (${list.length})</button>
-  <button class="btn o" data-act="board">ترتيب الأساطير</button>
-  <button class="btn o" data-act="settings">الإعدادات والنسخ الاحتياطي</button>
-  <button class="btn g hid" id="installBtn" data-act="install">تثبيت التطبيق على الهاتف</button>
+  <button class="btn ${last ? "o" : ""}" data-act="newCareer">${LG.icon("gamepad","i")}مسيرة جديدة</button>
+  <button class="btn o" data-act="list">${LG.icon("medal","i")}مسيراتي (${list.length})</button>
+  <button class="btn o" data-act="board">${LG.icon("podium","i")}ترتيب الأساطير</button>
+  <button class="btn o" data-act="settings">${LG.icon("gear","i")}الإعدادات والنسخ الاحتياطي</button>
+  <button class="btn w hid" id="installBtn" data-act="install">${LG.icon("install","i")}تثبيت التطبيق على الهاتف</button>
 </div>
 <p class="note" style="text-align:center;margin-top:22px">يعمل بالكامل بدون إنترنت بعد أول تحميل · يحفظ تلقائياً على جهازك<br><span id="offStat"></span></p>`;
     if (G.__installEvt) $("#installBtn").classList.remove("hid");
@@ -111,7 +112,7 @@
   async function listScreen() {
     setChrome(false);
     const list = await Store.list();
-    view().innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn o s" data-act="menu">‹ رجوع</button><h2 class="sp" style="text-align:center">مسيراتي</h2></div>
+    view().innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn o s" data-act="menu">${LG.icon("back","i")}رجوع</button><h2 class="sp" style="text-align:center">مسيراتي</h2></div>
 ${list.length ? list.map(m => `<div class="card"><div class="cl">${avSVG(m.av)}<div class="meta"><b>${esc(m.name)}</b><small>${LG.POSAR[m.pos]} · ${m.age} سنة · ${esc(m.club)} · ${m.status === "retired" ? "معتزل — " + esc(m.leg) : "مسيرة جارية"}</small>
 <small>${N(m.goals)} هدف · ${m.seasons} موسم · ${money(m.cash)}</small></div></div>
 <div class="btns h"><button class="btn s" data-act="open" data-id="${m.id}">${m.status === "retired" ? "عرض" : "متابعة"}</button>
@@ -122,7 +123,7 @@ ${list.length ? list.map(m => `<div class="card"><div class="cl">${avSVG(m.av)}<
   async function boardScreen() {
     setChrome(false);
     const rows = await Store.board();
-    view().innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn o s" data-act="menu">‹ رجوع</button><h2 class="sp" style="text-align:center">ترتيب الأساطير</h2></div>
+    view().innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn o s" data-act="menu">${LG.icon("back","i")}رجوع</button><h2 class="sp" style="text-align:center">ترتيب الأساطير</h2></div>
 <p class="note">الترتيب محلي على هذا الجهاز فقط (لا يحتاج إنترنت).</p>
 ${rows.length ? rows.map((r, i) => `<div class="card cl"><b style="width:26px;color:var(--gold)">${i + 1}</b>${avSVG(r.av)}<div class="meta"><b>${esc(r.n)}</b><small>${esc(r.t)} · ${N(r.g)} هدف · ${r.bo} كرة ذهبية</small></div><b style="color:var(--gold)">${N(r.p)}</b></div>`).join("") : `<p class="sub">أكمل مسيرة لتظهر هنا.</p>`}`;
   }
@@ -130,8 +131,8 @@ ${rows.length ? rows.map((r, i) => `<div class="card cl"><b style="width:26px;co
   async function settingsScreen() {
     setChrome(false);
     const st = Store.settings(), list = await Store.list();
-    view().innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn o s" data-act="menu">‹ رجوع</button><h2 class="sp" style="text-align:center">الإعدادات</h2></div>
-<div class="card"><h3>الصوت</h3><button class="opt ${LG.soundOn ? "on" : ""}" data-act="sound"><span class="ic">🔊</span><span><b>المؤثرات الصوتية</b><small>${LG.soundOn ? "مفعّلة" : "متوقفة"}</small></span></button></div>
+    view().innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn o s" data-act="menu">${LG.icon("back","i")}رجوع</button><h2 class="sp" style="text-align:center">الإعدادات</h2></div>
+<div class="card"><h3>الصوت</h3><button class="opt ${LG.soundOn ? "on" : ""}" data-act="sound"><span class="ic">${LG.icon("sound")}</span><span><b>المؤثرات الصوتية</b><small>${LG.soundOn ? "مفعّلة" : "متوقفة"}</small></span></button></div>
 <div class="card"><h3>النسخ الاحتياطي</h3><p class="note">التخزين الحالي: <b>${esc(Store.mode)}</b>. يتم الحفظ تلقائياً بعد كل موسم، مع نسخة سابقة احتياطية. يمكنك أيضاً تصدير مسيرة إلى ملف واستيراده لاحقاً.</p>
 <label class="btn o" style="display:block;text-align:center;margin-top:8px">استيراد مسيرة من ملف<input type="file" accept=".json,application/json" data-act-change="import" hidden></label>
 <button class="btn o" style="margin-top:8px" data-act="persist">طلب تخزين دائم (لمنع مسح المتصفح للبيانات)</button></div>
@@ -145,13 +146,13 @@ ${rows.length ? rows.map((r, i) => `<div class="card cl"><b style="width:26px;co
     setChrome(false);
     const w = U.wiz, d = w.draft;
     const bar = `<div class="steps">${[1, 2, 3].map(i => `<i class="${i <= w.step ? "on" : ""}"></i>`).join("")}</div>`;
-    const head = (t) => `<div class="row" style="margin-bottom:10px"><button class="btn o s" data-act="wizBack">‹ رجوع</button><h2 class="sp" style="text-align:center">${t}</h2><span style="width:70px"></span></div>`;
+    const head = (t) => `<div class="row" style="margin-bottom:10px"><button class="btn o s" data-act="wizBack">${LG.icon("back","i")}رجوع</button><h2 class="sp" style="text-align:center">${t}</h2><span style="width:70px"></span></div>`;
     if (w.step === 1) {
       view().innerHTML = head("لاعبك") + bar + `<div class="card">
 <label class="f" for="wname">اسم اللاعب</label><input id="wname" type="text" maxlength="22" value="${esc(w.name)}" placeholder="اكتب اسمك" autocomplete="off">
 <label class="f">الشخصية</label><div class="avs">${AVS.map((_, i) => `<button type="button" class="${w.av === i ? "on" : ""}" data-act="wav" data-i="${i}" aria-label="أفاتار ${i + 1}">${avSVG(i)}</button>`).join("")}</div>
 <label class="f" for="wnat">المنتخب الوطني</label><select id="wnat">${Object.entries(LG.NATS).sort((a, b) => a[1].ar.localeCompare(b[1].ar, "ar")).map(([k, n]) => `<option value="${k}" ${w.nat === k ? "selected" : ""}>${n.flag} ${n.ar}</option>`).join("")}</select>
-<label class="f">المركز</label><div class="opts c2">${Object.keys(LG.POS).map(k => `<button type="button" class="opt ${w.pos === k ? "on" : ""}" data-act="wpos" data-k="${k}"><span><b>${LG.POS[k]}</b><small>${({ FW: "أهداف وحسم", W: "سرعة ومراوغة", MF: "صناعة ولعب", DF: "دفاع وقوة" })[k]}</small></span></button>`).join("")}</div>
+<label class="f">المركز</label><div class="opts c2">${Object.keys(LG.POS).map(k => `<button type="button" class="opt ${w.pos === k ? "on" : ""}" data-act="wpos" data-k="${k}"><span class="ic">${LG.icon(LG.POSI[k])}</span><span><b>${LG.POS[k]}</b><small>${({ FW: "أهداف وحسم", W: "سرعة ومراوغة", MF: "صناعة ولعب", DF: "دفاع وقوة" })[k]}</small></span></button>`).join("")}</div>
 <label class="f" for="wdiff">مستوى التحدي</label><select id="wdiff">${Object.entries(LG.DIFFS).map(([k, v]) => `<option value="${k}" ${w.diff === k ? "selected" : ""}>${v.ar}</option>`).join("")}</select></div>
 <button class="btn" data-act="wnext">التالي: اختيار النادي</button>`;
       return;
@@ -162,13 +163,13 @@ ${rows.length ? rows.map((r, i) => `<div class="card cl"><b style="width:26px;co
 <div style="margin-top:4px">التقييم الحالي <b style="color:var(--gold)">${ovrOf(d)}</b> · تقدير الكشافين للموهبة <span class="stars">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</span></div></div></div>
 <p class="note" style="margin-top:8px">النادي القوي يعني تحدياً أكبر للمشاركة، والنادي الأضعف يمنحك دقائق أكثر لكن فرصاً أقل للألقاب.</p></div>
 <div class="filters"><input type="search" id="wq" placeholder="ابحث عن نادٍ" value="${esc(w.q)}" aria-label="بحث"><select id="wlg" aria-label="الدوري"><option value="">كل الدوريات</option>${Object.entries(LG.LEAGUES).map(([k, l]) => `<option value="${k}" ${w.league === k ? "selected" : ""}>${l.flag} ${l.league}</option>`).join("")}</select></div>
-<div id="clubList"></div><div style="position:sticky;bottom:8px"><button class="btn" data-act="wnext" id="wgo" ${w.cid ? "" : "disabled"}>التالي: عقلية المسيرة</button></div>`;
+<div id="clubList"></div><div class="stick"><button class="btn" data-act="wnext" id="wgo" ${w.cid ? "" : "disabled"}>التالي: عقلية المسيرة</button></div>`;
       fillClubs();
       return;
     }
     const K = CL[w.cid];
-    view().innerHTML = head("عقلية المسيرة") + bar + `<div class="card cl">${crestImg(K.id, "l")}<div class="meta"><b>${esc(K.ar)}</b><small>${K.flag} ${esc(K.league)} · ${LG.TIER_AR[K.tier]} · دورك المتوقع: ${LG.role(ovrOf(d), K.s0)[0]}</small></div></div>
-<div class="card"><h3>العقلية (يمكن تغييرها كل موسم)</h3><div class="opts">${LG.FOC.map(f => `<button class="opt ${w.focus === f[3] ? "on" : ""}" data-act="wfocus" data-k="${f[3]}"><span class="ic">${f[2]}</span><span><b>${f[0]}</b><small>${f[1]}</small></span></button>`).join("")}</div></div>
+    view().innerHTML = head("عقلية المسيرة") + bar + `<div class="card cl">${crestImg(K.id, "l")}<div class="meta"><b>${esc(K.ar)}</b><small>${K.flag} ${esc(K.league)} · ${LG.TIER_AR[K.tier]}</small><small>دورك المتوقع: <span class="chip ${ROLE_CLR[LG.role(ovrOf(d), K.s0)[0]] || ""}">${LG.role(ovrOf(d), K.s0)[0]}</span></small></div></div>
+<div class="card"><h3>العقلية (يمكن تغييرها كل موسم)</h3><div class="opts">${LG.FOC.map(f => `<button class="opt ${w.focus === f[3] ? "on" : ""}" data-act="wfocus" data-k="${f[3]}"><span class="ic">${LG.icon(LG.FOCI[f[3]])}</span><span><b>${f[0]}</b><small>${f[1]}</small></span></button>`).join("")}</div></div>
 <div class="card"><h3>أسلوب الحياة</h3><div class="opts">${LG.LIFESTYLE.map(f => `<button class="opt ${w.life === f[2] ? "on" : ""}" data-act="wlife" data-k="${f[2]}"><span><b>${f[0]}</b><small>${f[1]}</small></span></button>`).join("")}</div></div>
 <button class="btn g" data-act="wstart">ابدأ المسيرة</button>`;
   }
@@ -189,8 +190,8 @@ ${rows.length ? rows.map((r, i) => `<div class="card cl"><b style="width:26px;co
     const K = CL[c.cid], t = LG.totals(c);
     $("#top").innerHTML = `<div class="hd">${avSVG(c.av)}<div class="who"><b>${esc(c.name)}</b><small>${posName(c.pos)} · ${c.age} سنة · ${sl(c.year)}</small></div>
 <div class="cash"><span>الرصيد</span><b>${money(c.fin.cash)}</b></div><div class="ovr">${ovrOf(c)}<small>OVR</small></div></div>`;
-    const tabs = [["home", "⚽", "الموسم"], ["player", "👤", "اللاعب"], ["stats", "📊", "الأرقام"], ["fin", "💰", "المال"], ["hist", "🏆", "السجل"]];
-    $("#tabs").innerHTML = tabs.map(t => `<button class="${U.tab === t[0] ? "on" : ""}" data-act="tab" data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join("");
+    const tabs = [["home", "ball", "الموسم"], ["player", "user", "اللاعب"], ["stats", "chart", "الأرقام"], ["fin", "wallet", "المال"], ["hist", "trophy", "السجل"]];
+    $("#tabs").innerHTML = tabs.map(t => `<button class="${U.tab === t[0] ? "on" : ""}" data-act="tab" data-t="${t[0]}"><i>${LG.icon(t[1])}</i>${t[2]}</button>`).join("");
   }
   function gameScreen() {
     const c = U.c; if (!c) return go("menu");
@@ -218,28 +219,28 @@ ${ct ? `<div class="grid3" style="margin-top:12px"><div class="tile"><b>${Math.m
     const K = CL[c.cid], inj = c.inj.wk;
     return `${clubBanner(c)}
 <div class="card"><h3>موسم ${sl(c.year)} <small>عمر ${c.age}</small></h3>
-${inj ? `<div class="msg no">🤕 ما زلت تتعافى من إصابة سابقة: يتبقى نحو ${inj} أسبوعاً من الغياب في هذا الموسم.</div>` : ""}
+${inj ? `<div class="msg no">${LG.icon("cross","i")}ما زلت تتعافى من إصابة سابقة: يتبقى نحو ${inj} أسبوعاً من الغياب في هذا الموسم.</div>` : ""}
 <label class="f">عقلية الموسم</label>
-<div class="opts c2">${LG.FOC.map(f => `<button class="opt ${c.focus === f[3] ? "on" : ""}" data-act="focus" data-k="${f[3]}" style="padding:8px 10px"><span class="ic" style="font-size:20px;width:26px">${f[2]}</span><span><b style="font-size:13.5px">${f[0]}</b></span></button>`).join("")}</div>
+<div class="opts c2">${LG.FOC.map(f => `<button class="opt ${c.focus === f[3] ? "on" : ""}" data-act="focus" data-k="${f[3]}" style="padding:8px 10px"><span class="ic sm">${LG.icon(LG.FOCI[f[3]])}</span><span><b style="font-size:13.5px">${f[0]}</b></span></button>`).join("")}</div>
 <p class="note" style="margin-top:6px">${LG.FOC.find(f => f[3] === c.focus)[1]}</p>
 <label class="f">أسلوب الحياة</label>
 <div class="opts" style="grid-template-columns:repeat(3,1fr)">${LG.LIFESTYLE.map(f => `<button class="opt ${c.life === f[2] ? "on" : ""}" data-act="life" data-k="${f[2]}" style="padding:8px;justify-content:center"><b style="font-size:13.5px">${f[0]}</b></button>`).join("")}</div></div>
-<div class="btns"><button class="btn" data-act="play">ابدأ الموسم ▶</button><button class="btn o" data-act="quick">محاكاة سريعة حتى القرار التالي ⏩</button></div>`;
+<div class="btns"><button class="btn" data-act="play">ابدأ الموسم ${LG.icon("play","i")}</button><button class="btn o" data-act="quick">محاكاة سريعة حتى القرار التالي ${LG.icon("fwd","i")}</button></div>`;
   }
 
   function reportView(c) {
     const r = c.report, K = CL[r.cid], L = LG.LEAGUES[K.cc];
     const showCs = c.pos === "DF" || c.pos === "MF";
     return `<div class="card"><h3>نتيجة موسم ${sl(r.yr)} <small>${K.ar}</small></h3>
-<div class="res"><div class="t"><b>${L.league}</b><small>المركز ${r.rank} من ${r.n}${r.rank === 1 ? " — بطل الدوري 🏆" : ""}</small></div>${crestImg(K.id, "s")}</div>
-<div class="res"><div class="t"><b>${r.cup.name}</b><small>${r.cup.stage}</small></div>${r.cup.won ? '<span class="chip gold">🏆</span>' : ""}</div>
-${r.cont ? `<div class="res"><div class="t"><b>${r.cont.name}</b><small>${r.cont.stage}</small></div>${r.cont.won ? '<span class="chip gold">🏆</span>' : ""}</div>` : `<div class="res"><div class="t"><b>البطولات القارية</b><small>لم يتأهل ناديك هذا الموسم</small></div></div>`}
+<div class="res"><div class="t"><b>${L.league}</b><small>المركز ${r.rank} من ${r.n}${r.rank === 1 ? " — بطل الدوري" : ""}</small></div>${crestImg(K.id, "s")}</div>
+<div class="res"><div class="t"><b>${r.cup.name}</b><small>${r.cup.stage}</small></div>${r.cup.won ? '<span class="chip gold">' + T + '</span>' : ""}</div>
+${r.cont ? `<div class="res"><div class="t"><b>${r.cont.name}</b><small>${r.cont.stage}</small></div>${r.cont.won ? '<span class="chip gold">' + T + '</span>' : ""}</div>` : `<div class="res"><div class="t"><b>البطولات القارية</b><small>لم يتأهل ناديك هذا الموسم</small></div></div>`}
 ${r.nt.called ? `<div class="res"><div class="t"><b>${natOf(c).flag} المنتخب الوطني</b><small>${r.tour ? r.tour.map(t => t.name + ": " + t.stage).join(" · ") : "مباريات التصفيات والودية"}</small></div></div>` : ""}</div>
 <div class="grid3" style="margin-bottom:12px"><div class="tile"><b>${r.ap}</b><small>مباراة</small></div><div class="tile"><b>${r.g}</b><small>هدف</small></div><div class="tile"><b>${r.a}</b><small>تمريرة حاسمة</small></div>
 <div class="tile"><b>${r.pf.toFixed(1)}</b><small>متوسط التقييم</small></div><div class="tile"><b>${r.motm}</b><small>رجل المباراة</small></div><div class="tile"><b>${showCs ? r.cs : r.wk}</b><small>${showCs ? "شباك نظيفة" : "أسابيع غياب"}</small></div></div>
 <div class="card"><h3>التفصيل <small>العمر ${r.age} · التقييم <bdi>${r.ovrS}→${r.ovr}</bdi></small></h3><div class="scroll"><table class="t"><tr><th>المسابقة</th><th>مباريات</th><th>أهداف</th><th>صناعة</th></tr>
 ${[["lg", "الدوري"], ["cup", "الكأس"], ["ct", "القارية"], ["nt", "المنتخب"]].map(([k, n]) => `<tr><td>${n}</td><td>${r.st[k].ap}</td><td>${r.st[k].g}</td><td>${r.st[k].a}</td></tr>`).join("")}</table></div></div>
-${r.aw.length || r.tr.length ? `<div class="card"><h3>الألقاب والجوائز</h3><div class="chips">${r.tr.map(t => `<span class="chip gold">🏆 ${esc(t)}</span>`).join("")}${r.aw.map(t => `<span class="chip green">🏅 ${esc(t)}</span>`).join("")}</div></div>` : ""}
+${r.aw.length || r.tr.length ? `<div class="card"><h3>الألقاب والجوائز</h3><div class="chips">${r.tr.map(t => `<span class="chip gold">${T} ${esc(t)}</span>`).join("")}${r.aw.map(t => `<span class="chip green">🏅 ${esc(t)}</span>`).join("")}</div></div>` : ""}
 <div class="card"><h3>أحداث الموسم</h3>${r.ev.length ? r.ev.map(e => `<div class="ev ${e.k}">${esc(e.t)}</div>`).join("") : `<p class="sub">موسم هادئ بلا أحداث تُذكر.</p>`}</div>
 <div class="card"><h3>المال هذا الموسم</h3><div class="grid3"><div class="tile"><b>${money(r.earn.wage + r.earn.bonus)}</b><small>راتب ومكافآت</small></div><div class="tile"><b>${money(r.earn.spon)}</b><small>رعاية</small></div><div class="tile"><b>${money(r.earn.net)}</b><small>الصافي</small></div></div>
 <p class="note" style="margin-top:8px">الضرائب <b>${money(r.earn.tax)}</b> · الوكيل <b>${money(r.earn.agent)}</b> · المصاريف <b>${money(r.earn.exp)}</b></p></div>
@@ -276,7 +277,7 @@ ${M.offers.length ? M.offers.map(offerCard).join("") : `<div class="card"><p cla
 ${U.cmp.length >= 2 ? `<button class="btn o" data-act="compare">مقارنة العروض المحددة (${U.cmp.length})</button>` : ""}
 ${M.deals.length ? `<div class="card" style="margin-top:12px"><h3>عروض الرعاية</h3>${M.deals.map(d => `<div class="res"><div class="t"><b>${esc(d.name)}</b><small>${esc(d.cat)} · ${d.years} سنوات · ${money(d.val)} سنوياً</small></div><button class="btn g s" data-act="deal" data-id="${d.id}">قبول</button></div>`).join("")}</div>` : ""}
 <div class="btns" style="margin-top:12px">
-${M.expired ? `<button class="btn o" data-act="declineAll" ${open ? "" : "disabled"}>رفض كل العروض</button>` : `<button class="btn" data-act="stay">البقاء مع ${esc(CL[c.cid].ar)} والمتابعة ▶</button>`}
+${M.expired ? `<button class="btn o" data-act="declineAll" ${open ? "" : "disabled"}>رفض كل العروض</button>` : `<button class="btn" data-act="stay">البقاء مع ${esc(CL[c.cid].ar)} والمتابعة ${LG.icon("play","i")}</button>`}
 ${!M.expired && !M.requested && !c.loanFrom ? `<button class="btn o" data-act="request">طلب الانتقال من النادي</button>` : ""}
 ${M.canRetire ? `<button class="btn r" data-act="retire">إعلان الاعتزال</button>` : ""}</div>`;
   }
@@ -288,11 +289,11 @@ ${M.canRetire ? `<button class="btn r" data-act="retire">إعلان الاعتز
     const st = (n, v, cls = "") => `<div class="attr"><span>${n}</span>${meter(v, cls)}<b>${Math.round(v)}</b></div>`;
     const hist = [c.log.length ? c.log[0].ovrS : ovrOf(c), ...c.log.map(l => l.ovr)];
     return `<div class="card"><div class="cl">${avSVG(c.av, "av l")}<div class="meta"><b style="font-size:19px">${esc(c.name)}</b><small>${posName(c.pos)} · ${natOf(c).flag} ${natOf(c).ar} · ${c.age} سنة</small>
-<div class="chips" style="margin-top:6px"><span class="chip gold">OVR ${ovrOf(c)}</span><span class="chip">القيمة ${money(LG.value(c))}</span>${c.cap ? `<span class="chip green">👑 قائد</span>` : ""}</div></div></div>
+<div class="chips" style="margin-top:6px"><span class="chip gold">OVR ${ovrOf(c)}</span><span class="chip">القيمة ${money(LG.value(c))}</span>${c.cap ? `<span class="chip green">${LG.icon("crown","i")}قائد</span>` : ""}</div></div></div>
 <p class="note" style="margin-top:8px">تقدير الكشافين لسقف الموهبة: <span class="stars">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</span> (تقدير غير مؤكد)</p></div>
 <div class="card"><h3>السمات</h3>${A.map(k => st(LG.ATTR_AR[k], c.attrs[k], k === "sho" && c.pos === "FW" ? "gold" : "")).join("")}</div>
 <div class="card"><h3>الحالة</h3>${st("المعنويات", c.morale)}${st("الثقة", c.conf)}${st("الضغط", c.pressure, "red")}${st("الانسجام", c.chem)}${st("التكتيك", c.tact)}${st("الاحتراف", c.prof)}${st("اللياقة", c.fit)}${st("السمعة", c.rep, "gold")}
-${c.inj.wk ? `<div class="msg no">🤕 إصابة مستمرة: ${c.inj.wk} أسبوعاً متبقياً</div>` : `<div class="msg ok">✅ لا توجد إصابات حالية</div>`}</div>
+${c.inj.wk ? `<div class="msg no">${LG.icon("cross","i")}إصابة مستمرة: ${c.inj.wk} أسبوعاً متبقياً</div>` : `<div class="msg ok">${LG.icon("check","i")}لا توجد إصابات حالية</div>`}</div>
 <div class="card"><h3>تطور التقييم</h3>${lineChart(hist, { label: "تطور التقييم" })}</div>`;
   }
 
@@ -341,7 +342,7 @@ ${ct ? `<div class="card"><h3>عقدك الحالي <small>${esc(CL[c.cid].ar)}<
 <div class="tile"><b>${tr.af}</b><small>قارية منتخبات</small></div><div class="tile"><b>${tr.wc}</b><small>كأس العالم</small></div><div class="tile"><b>${c.caps}</b><small>مباريات دولية</small></div></div></div>
 <div class="card"><h3>الجوائز</h3><div class="grid3"><div class="tile"><b>${aw.bo}</b><small>الكرة الذهبية</small></div><div class="tile"><b>${aw.gb}</b><small>الحذاء الذهبي</small></div><div class="tile"><b>${aw.poty}</b><small>أفضل لاعب</small></div><div class="tile"><b>${aw.yp}</b><small>أفضل شاب</small></div><div class="tile"><b>${aw.toty}</b><small>تشكيلة العام</small></div></div></div>
 <div class="card"><h3>محطات الانتقال</h3>${c.xfers.slice().reverse().map(x => `<div class="res">${crestImg(x.to, "s")}<div class="t"><b>${esc(CL[x.to].ar)}</b><small>${({ start: "البداية", free: "انتقال حر", move: "انتقال", renew: "تجديد", loan: "إعارة" })[x.kind]} · عمر ${x.age}${x.from ? " · من " + esc(CL[x.from].ar) : ""}</small></div><b>${x.fee ? money(x.fee) : ""}</b></div>`).join("")}</div>
-<div class="card"><h3>مسيرة موسماً بموسم</h3>${c.log.slice().reverse().map(l => `<details style="margin-bottom:8px"><summary style="cursor:pointer">${l.age} سنة · ${sl(l.yr)} · ${esc(CL[l.cid].ar)} — ${l.g} هدف ${l.titles ? "🏆".repeat(Math.min(l.titles, 4)) : ""}</summary><div style="margin-top:6px">${l.ev.map(e => `<div class="ev ${e.k}">${esc(e.t)}</div>`).join("") || `<p class="sub">لا أحداث</p>`}</div></details>`).join("") || `<p class="sub">لم تلعب أي موسم بعد.</p>`}</div>
+<div class="card"><h3>مسيرة موسماً بموسم</h3>${c.log.slice().reverse().map(l => `<details style="margin-bottom:8px"><summary style="cursor:pointer">${l.age} سنة · ${sl(l.yr)} · ${esc(CL[l.cid].ar)} — ${l.g} هدف ${l.titles ? T.repeat(Math.min(l.titles, 4)) : ""}</summary><div style="margin-top:6px">${l.ev.map(e => `<div class="ev ${e.k}">${esc(e.t)}</div>`).join("") || `<p class="sub">لا أحداث</p>`}</div></details>`).join("") || `<p class="sub">لم تلعب أي موسم بعد.</p>`}</div>
 <div class="btns"><button class="btn o" data-act="menu">القائمة الرئيسية</button></div>`;
   }
 
@@ -352,16 +353,16 @@ ${ct ? `<div class="card"><h3>عقدك الحالي <small>${esc(CL[c.cid].ar)}<
     const L = LG.legacy(c), t = LG.totals(c), sb = LG.scorerBoard(c);
     if (!c.boardDone) { c.boardDone = 1; try { c.rank = await Store.submitBoard(c); await Store.save(c); } catch (e) {} }
     view().innerHTML = `<div class="legend"><div class="sub">اكتملت المسيرة</div>${avSVG(c.av, "av l")}<h2>${L.t}</h2><div class="sub">${esc(c.name)} · نقاط الإرث <b style="color:var(--gold)">${N(L.p)}</b>${c.rank ? ` · ترتيبك ${c.rank.pos} من ${c.rank.n}` : ""}</div>
-${L.g900 ? `<div class="chip gold" style="margin-top:10px">⚽ نادي الـ900 هدف</div>` : ""}</div>
+${L.g900 ? `<div class="chip gold" style="margin-top:10px">${LG.icon("ball","i")}نادي الـ900 هدف</div>` : ""}</div>
 <div class="grid3" style="margin-bottom:12px"><div class="tile"><b>${N(t.g)}</b><small>هدف</small></div><div class="tile"><b>${N(t.a)}</b><small>صناعة</small></div><div class="tile"><b>${N(t.ap)}</b><small>مباراة</small></div>
 <div class="tile"><b>${c.peak}</b><small>أعلى تقييم</small></div><div class="tile"><b>${c.aw.bo}</b><small>كرة ذهبية</small></div><div class="tile"><b>${c.caps}</b><small>مع المنتخب</small></div>
 <div class="tile"><b>${t.titles}</b><small>ألقاب</small></div><div class="tile"><b>${money(c.pv)}</b><small>أعلى قيمة</small></div><div class="tile"><b>${money(c.fin.cash)}</b><small>صافي الثروة</small></div></div>
 <div class="card"><h3>الطريق إلى 900</h3><div class="ladder">${sb.marks.map(m => `<span class="${m.hit ? "hit" : ""}">${m.m}${m.hit ? " · " + m.hit.age + "س" : ""}</span>`).join("")}</div></div>
-<div class="card"><h3>الألقاب</h3><div class="chips"><span class="chip gold">🏆 دوري ${c.tr.lg}</span><span class="chip gold">🏆 كؤوس ${c.tr.cup}</span><span class="chip gold">🏆 قارية ${c.tr.ct}</span><span class="chip gold">🌍 منتخب ${c.tr.af}</span><span class="chip gold">🌎 كأس العالم ${c.tr.wc}</span><span class="chip green">👟 ${c.aw.gb}</span><span class="chip green">⭐ ${c.aw.poty}</span></div></div>
+<div class="card"><h3>الألقاب</h3><div class="chips"><span class="chip gold">${T} دوري ${c.tr.lg}</span><span class="chip gold">${T} كؤوس ${c.tr.cup}</span><span class="chip gold">${T} قارية ${c.tr.ct}</span><span class="chip gold">🌍 منتخب ${c.tr.af}</span><span class="chip gold">🌎 كأس العالم ${c.tr.wc}</span><span class="chip green">👟 ${c.aw.gb}</span><span class="chip green">⭐ ${c.aw.poty}</span></div></div>
 <div class="card"><h3>بطاقة المسيرة</h3><p class="note">احفظ بطاقتك كصورة، أو سجّل فيديو قصيراً لها بالصوت والمؤثرات ${FAN ? "" : "(الكاميرا والميكروفون اختياريان)"}.</p>
 <div id="studioOut"></div><div class="btns"><button class="btn" data-act="png">حفظ البطاقة كصورة</button>
 <button class="btn g" data-act="video" data-cam="0">تسجيل فيديو بدون كاميرا</button>${FAN ? "" : `<button class="btn o" data-act="video" data-cam="1">تسجيل فيديو بالكاميرا والميكروفون (اختياري)</button>`}</div></div>
-<div class="btns"><button class="btn o" data-act="viewHist">استعراض سجل المسيرة</button><button class="btn" data-act="newCareer">مسيرة جديدة</button><button class="btn o" data-act="menu">القائمة الرئيسية</button></div>`;
+<div class="btns"><button class="btn o" data-act="viewHist">استعراض سجل المسيرة</button><button class="btn" data-act="newCareer">${LG.icon("gamepad","i")}مسيرة جديدة</button><button class="btn o" data-act="menu">القائمة الرئيسية</button></div>`;
   }
 
   /* ---------- الحفظ التلقائي ---------- */

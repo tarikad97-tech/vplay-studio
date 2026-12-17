@@ -31,11 +31,11 @@
       const vw = cam.videoWidth, vh = cam.videoHeight;
       g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
       if (vw) { const k = Math.max(W / vw, H / vh); g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(cam, (W - vw * k) / 2, (H - vh * k) / 2, vw * k, vh * k); g.restore(); }
-      g.fillStyle = "#050806b8"; g.fillRect(0, 0, W, H);
+      g.fillStyle = "#060b1ab8"; g.fillRect(0, 0, W, H);
     } else {
-      const k = g.createLinearGradient(0, 0, 0, H); k.addColorStop(0, "#0d3a22"); k.addColorStop(.5, "#06130b"); k.addColorStop(1, "#050806");
+      const k = g.createLinearGradient(0, 0, 0, H); k.addColorStop(0, "#1d3a78"); k.addColorStop(.5, "#0a1432"); k.addColorStop(1, "#060b1a");
       g.fillStyle = k; g.fillRect(0, 0, W, H);
-      g.strokeStyle = "#12b76a22"; g.lineWidth = 5; g.strokeRect(70, 140, W - 140, H - 280); g.beginPath(); g.moveTo(70, H / 2); g.lineTo(W - 70, H / 2); g.stroke();
+      g.strokeStyle = "#ffd24a44"; g.lineWidth = 5; g.strokeRect(70, 140, W - 140, H - 280); g.beginPath(); g.moveTo(70, H / 2); g.lineTo(W - 70, H / 2); g.stroke();
       g.beginPath(); g.arc(W / 2, H / 2, 170, 0, 7); g.stroke();
     }
     g.strokeStyle = "#ffd21a"; g.lineWidth = 8; g.strokeRect(34, 34, W - 68, H - 68);
@@ -60,7 +60,7 @@
     show(6.2, () => {
       T("الطريق إلى 900 هدف", W / 2, 1625, 42, "#fff", "center", 800);
       g.fillStyle = "#ffffff1c"; g.beginPath(); g.roundRect(120, 1665, 840, 34, 17); g.fill();
-      g.fillStyle = tt.g >= 900 ? "#ffd21a" : "#12b76a"; g.beginPath(); g.roundRect(120, 1665, Math.max(34, 840 * Math.min(1, tt.g / 900) * ease((t - 6.2) / 1.5)), 34, 17); g.fill();
+      g.fillStyle = tt.g >= 900 ? "#ffd21a" : "#2fcf8a"; g.beginPath(); g.roundRect(120, 1665, Math.max(34, 840 * Math.min(1, tt.g / 900) * ease((t - 6.2) / 1.5)), 34, 17); g.fill();
     });
     show(7, () => { A.crests.forEach((im, i) => { if (!im) return; const n = A.crests.length, x = W / 2 + (i - (n - 1) / 2) * 104; g.drawImage(im, x - 42, 1740, 84, 84); }); });
     show(8, () => T(L.g900 ? "⚽ نادي الـ900 هدف" : "اللعب المحترف يبدأ من هنا", W / 2, 1865, 34, "#d5e6da", "center", 700));

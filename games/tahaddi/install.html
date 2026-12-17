@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>تنزيل تطبيق تحدي الأسطورة | VPLAY</title>
+  <meta name="description" content="نزّل لعبة تحدي الأسطورة على هاتفك كتطبيق بأيقونة على الشاشة الرئيسية، وتعمل بدون إنترنت.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+  <header class="header" id="siteHeader">
+    <a class="brand" href="../../index.html">
+      <span class="brand-icon">V</span>
+      <span>VPLAY</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="فتح القائمة">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="siteNav" aria-label="القائمة الرئيسية">
+      <a href="../../index.html#home">الرئيسية</a>
+      <a href="../../index.html#apps" aria-current="true">التطبيقات والألعاب</a>
+      <a href="../../articles.html">مقالات وأخبار</a>
+      <a href="../../about.html">من نحن</a>
+      <a href="../../contact.html">اتصل بنا</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="install-page">
+      <section class="install-card" id="installCard">
+        <img class="install-icon" src="assets/icons/icon-192.png" alt="شعار تحدي الأسطورة" width="96" height="96">
+        <h1>تنزيل تطبيق «تحدي الأسطورة»</h1>
+        <p class="install-lead">نزّل اللعبة على هاتفك كتطبيق بأيقونة على الشاشة الرئيسية، وتعمل دون إنترنت بعد التنزيل.</p>
+
+        <button type="button" class="btn-download" id="installBtn" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>
+          <span id="installLabel">جارٍ تجهيز التنزيل...</span>
+        </button>
+        <p class="install-msg" id="installMsg" role="status" aria-live="polite"></p>
+
+        <div class="install-steps" id="howto" hidden>
+          <h2>طريقة التنزيل من متصفحك</h2>
+          <div data-os="ios" hidden>
+            <h3>على آيفون وآيباد (متصفح Safari)</h3>
+            <ol><li>اضغط زر المشاركة في الشريط السفلي.</li><li>اختر «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «إضافة».</li></ol>
+          </div>
+          <div data-os="android" hidden>
+            <h3>على أندرويد (متصفح Chrome)</h3>
+            <ol><li>اضغط قائمة المتصفح (⋮) أعلى الشاشة.</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li><li>أكّد بالضغط على «تثبيت».</li></ol>
+            <p>إن لم يظهر الخيار، فافتح هذه الصفحة في Google Chrome.</p>
+          </div>
+          <div data-os="other" hidden>
+            <h3>على الحاسوب (Chrome أو Edge)</h3>
+            <ol><li>اضغط أيقونة التثبيت في شريط العنوان، أو القائمة (⋮).</li><li>اختر «تثبيت تحدي الأسطورة».</li></ol>
+          </div>
+        </div>
+
+        <div class="install-links">
+          <a class="btn-secondary" href="./"><span>العب في المتصفح بدون تثبيت</span></a>
+          <a class="install-more" href="../../game.html?id=tahaddi">تفاصيل اللعبة</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <a class="brand" href="../../index.html"><span class="brand-icon">V</span><span>VPLAY</span></a>
+    <p>© <span id="year"></span> VPLAY Studio. جميع الحقوق محفوظة.</p>
+    <nav class="footer-links" aria-label="روابط الموقع">
+      <a href="../../articles.html">مقالات وأخبار</a>
+      <a href="../../about.html">من نحن</a>
+      <a href="../../contact.html">اتصل بنا</a>
+      <a href="../../privacy.html">سياسة الخصوصية</a>
+      <a href="../../terms.html">شروط الاستخدام</a>
+      <a href="../../cookies.html">سياسة ملفات تعريف الارتباط</a>
+      <a href="../../disclaimer.html">إخلاء المسؤولية</a>
+    </nav>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+    var btn = document.getElementById("installBtn");
+    var label = document.getElementById("installLabel");
+    var msg = document.getElementById("installMsg");
+    var howto = document.getElementById("howto");
+    var deferred = null;
+    var ua = navigator.userAgent || "";
+    var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var isAndroid = /android/i.test(ua);
+    var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+
+    function showHowTo() {
+      var os = isIOS ? "ios" : isAndroid ? "android" : "other";
+      Array.prototype.forEach.call(howto.querySelectorAll("[data-os]"), function (el) { el.hidden = el.getAttribute("data-os") !== os; });
+      howto.hidden = false;
+    }
+
+    if (standalone) {
+      label.textContent = "التطبيق مثبّت بالفعل";
+      msg.textContent = "أنت تفتح هذه الصفحة من التطبيق المثبّت.";
+      return;
+    }
+
+    /* التنزيل يحتاج Service Worker مسجّلاً؛ نسجّله هنا أيضاً لو فتح الزائر هذه الصفحة أولاً */
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferred = e;
+      btn.disabled = false;
+      label.textContent = "تنزيل التطبيق";
+      msg.textContent = "";
+      howto.hidden = true;
+    });
+
+    window.addEventListener("appinstalled", function () {
+      deferred = null;
+      btn.disabled = true;
+      label.textContent = "تم تنزيل التطبيق";
+      msg.textContent = "ابحث عن أيقونة «تحدي الأسطورة» في شاشتك الرئيسية أو قائمة التطبيقات.";
+      howto.hidden = true;
+    });
+
+    btn.addEventListener("click", function () {
+      if (!deferred) { showHowTo(); return; }
+      var evt = deferred;
+      evt.prompt();
+      evt.userChoice.then(function (choice) {
+        deferred = null;
+        if (choice && choice.outcome === "accepted") {
+          msg.textContent = "بدأ التنزيل. ستجد أيقونة «تحدي الأسطورة» على شاشتك الرئيسية خلال لحظات.";
+          btn.disabled = true;
+        } else {
+          msg.textContent = "لم يكتمل التنزيل. يمكنك اتباع الطريقة اليدوية أدناه.";
+          label.textContent = "طريقة التنزيل";
+          showHowTo();
+        }
+      });
+    });
+
+    /* آيفون لا يعرض نافذة تثبيت تلقائية، وبعض المتصفحات لا تدعمها: نعرض الطريقة اليدوية */
+    if (isIOS) {
+      label.textContent = "طريقة التنزيل على آيفون";
+      btn.disabled = false;
+      showHowTo();
+    } else {
+      setTimeout(function () {
+        if (!deferred) {
+          label.textContent = "طريقة التنزيل";
+          btn.disabled = false;
+          showHowTo();
+        }
+      }, 4000);
+    }
+  })();
+  </script>
+</body>
+</html>

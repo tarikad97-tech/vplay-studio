@@ -21,12 +21,16 @@
       : '<span class="game-cover-fallback" aria-hidden="true">' + e(p.name.charAt(0)) + "</span>";
     var sub = [p.label, p.genre, p.platform, p.version].filter(Boolean)
       .map(function (t) { return "<span>" + e(t) + "</span>"; }).join("");
-    var action = p.playUrl
+    var action = p.installUrl
+      ? '<a class="btn-download" href="' + e(p.installUrl) + '">' + U.icons.download + "<span>تنزيل التطبيق</span></a>"
+      : p.playUrl
       ? '<a class="btn-download" href="' + e(p.playUrl) + '">' + U.icons.play + "<span>العب الآن</span></a>"
       : p.downloadUrl
       ? '<a class="btn-download" href="' + e(p.downloadUrl) + '" rel="noopener" download>' + U.icons.download + "<span>تحميل الآن</span></a>"
       : '<span class="btn-download is-disabled" aria-disabled="true"><span>قريباً</span></span>';
-    var note = p.playUrl
+    var note = p.installUrl
+      ? '<small class="game-note">تطبيق يُنزَّل من المتصفح' + (p.size ? " · <bdi>" + e(p.size) + "</bdi>" : "") + "</small>"
+      : p.playUrl
       ? '<small class="game-note">تعمل في المتصفح بلا تحميل' + (p.size ? " · <bdi>" + e(p.size) + "</bdi>" : "") + "</small>"
       : p.downloadUrl
       ? '<small class="game-note">ملف ' + e(p.fileType || "APK") + " رسمي مباشر" + (p.size ? " · <bdi>" + e(p.size) + "</bdi>" : "") + "</small>" : "";
